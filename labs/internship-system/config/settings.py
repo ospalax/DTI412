@@ -36,7 +36,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    'rest_framework',
     'accounts', # Register Accounts App
+    'internships', # Register Internships App
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
