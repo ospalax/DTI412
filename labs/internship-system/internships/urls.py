@@ -1,18 +1,17 @@
 from django.urls import path
-
 from .views import InternshipRequestDetailView, InternshipRequestListCreateView
 
-app_name = "internships"
+#app_name = "internships"
 
 urlpatterns = [
     path(
-        'internships/',
+        "internships/",
         InternshipRequestListCreateView.as_view(),
-        name='internship-list-create',
+        name="internship-list-create",
     ),
     path(
-        'internships/<int:pk>/',
+        "internships/<int:pk>/",
         InternshipRequestDetailView.as_view(),
-        name='internship-detail',
+        name="internship-detail",
     ),
 ]
