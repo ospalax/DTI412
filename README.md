@@ -23,7 +23,10 @@ which will redirect you to:
 ├── labs
 │   ├── courseportal
 │   ├── internship-system
-│   └── training_system
+│   ├── training_system
+│   └── venv
+├── midterm
+│   └── eventhub
 └── site
     ├── index.html
     └── wapps
