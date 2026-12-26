@@ -1,15 +1,23 @@
-from rest_framework import generics
-from accounts.models import InternshipRequest
-from .serializers import InternshipRequestSerializer
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from accounts.models import InternshipRequest, StudentProfile
+from .serializers import InternshipRequestSerializer, StudentProfileSerializer
 
 
-class InternshipRequestListCreateView(generics.ListCreateAPIView):
+class StudentProfileViewSet(viewsets.ModelViewSet):
+    queryset = StudentProfile.objects.select_related("user").all()
+    serializer_class = StudentProfileSerializer
+
+
+class InternshipRequestViewSet(viewsets.ModelViewSet):
     serializer_class = InternshipRequestSerializer
 
     def get_queryset(self):
-        queryset = InternshipRequest.objects.select_related("student").prefetch_related(
-            "student__groups"
-        )
+        queryset = InternshipRequest.objects.select_related(
+            "student",
+            "student__student_profile",
+        ).prefetch_related("student__groups")
         status_param = self.request.query_params.get("status")
         if status_param:
             queryset = queryset.filter(status__iexact=status_param)
@@ -18,9 +26,30 @@ class InternshipRequestListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         serializer.save(student=self.request.user)
 
+    @action(detail=True, methods=["post"], url_path="approve")
+    def approve_request(self, request, pk=None):
+        internship_req = self.get_object()
+        internship_req.status = "Approved"
+        internship_req.save(update_fields=["status"])
+        serializer = self.get_serializer(internship_req)
+        return Response(
+            {
+                "message": "Internship request successfully approved.",
+                "data": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
-class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = InternshipRequest.objects.select_related("student").prefetch_related(
-        "student__groups"
-    )
-    serializer_class = InternshipRequestSerializer
+    @action(detail=True, methods=["post"], url_path="reject")
+    def reject_request(self, request, pk=None):
+        internship_req = self.get_object()
+        internship_req.status = "Rejected"
+        internship_req.save(update_fields=["status"])
+        serializer = self.get_serializer(internship_req)
+        return Response(
+            {
+                "message": "Internship request successfully rejected.",
+                "data": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
