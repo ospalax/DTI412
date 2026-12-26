@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'accounts', # Register Accounts App
     'internships', # Register Internships App
+    'django_filters',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
@@ -137,3 +138,14 @@ load_dotenv()
 SECRET_KEY = os.getenv('SECRET_KEY')
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 LOGIN_URL = 'login'
+
+# just so postman.py script can do the verification from cli
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.BasicAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
+    ],
+}
