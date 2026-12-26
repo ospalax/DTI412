@@ -7,5 +7,5 @@ router.register(r"students", StudentProfileViewSet, basename="student")
 router.register(r"requests", InternshipRequestViewSet, basename="internship-request")
 
 urlpatterns = [
-    path("api/v1/", include(router.urls)),
+    path("", include(router.urls)),
 ]
