@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'accounts', # Register Accounts App
     'internships', # Register Internships App
+    'django_filters',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'

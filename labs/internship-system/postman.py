@@ -305,6 +305,7 @@ def main() -> int:
         "GET",
         "/api/v1/requests/",
         (200,),
+        auth=student_auth,
         body_check=lambda b: (_unwrap_list(b) is not None, "expected list or paginated results"),
     )
     run_check(
@@ -312,6 +313,7 @@ def main() -> int:
         "GET",
         "/api/v1/requests/?status=Approved",
         (200,),
+        auth=student_auth,
         body_check=lambda b: (
             (items := _unwrap_list(b)) is not None
             and all(str(r.get("status", "")).lower() == "approved" for r in items),

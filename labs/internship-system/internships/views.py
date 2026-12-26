@@ -1,7 +1,10 @@
-from rest_framework import status, viewsets
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+
 from accounts.models import InternshipRequest, StudentProfile
+from .permissions import IsStudentOrReadOnly
 from .serializers import InternshipRequestSerializer, StudentProfileSerializer
 
 
@@ -12,6 +15,16 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
 
 class InternshipRequestViewSet(viewsets.ModelViewSet):
     serializer_class = InternshipRequestSerializer
+    permission_classes = [IsStudentOrReadOnly]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ["status"]
+    search_fields = [
+        "company_name",
+        "position",
+        "student__username",
+        "student__student_profile__student_id",
+    ]
+    ordering_fields = ["created_at", "start_date", "status"]
 
     def get_queryset(self):
         queryset = InternshipRequest.objects.select_related(
